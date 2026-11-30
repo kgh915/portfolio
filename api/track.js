@@ -6,6 +6,8 @@ module.exports = async (req, res) => {
   res.statusCode = 204; res.setHeader("Cache-Control", "no-store");
   try {
     if (req.method !== "POST" || !L.kvReady() || BOT.test(req.headers["user-agent"] || "")) return res.end();
+    // 테스트 사이트(Vercel 미리보기)에서 본 건 세지 않음 — 실제 사이트 방문만 기록
+    if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") return res.end();
     let b = await L.readBody(req); if (typeof b === "string") b = JSON.parse(b);
     const key = "st:" + L.kstDay(), cmds = [];
     if (b.t === "v") {
