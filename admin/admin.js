@@ -508,22 +508,7 @@
       if (!r.ready) { box.append(group("아직 준비 중이에요", h("p", {}, "통계 저장소(Upstash)를 연결하면 여기에 방문 수와 많이 본 작업이 나와요.")), exclude); return; }
       let range = 7, sel = null;  // sel: 막대를 눌러 고른 날짜(없으면 기간 전체)
       const view = h("div");
-      // 하루씩: 그날 방문 수 + 눌러 본 작업(썸네일·이름·횟수)·이메일/전화 클릭 — 면접 본 회사가 무엇을 봤는지 날짜로 짐작할 수 있게
       const WK = "일월화수목금토";
-      const daily = days => {
-        const rows = days.filter(d => d.v || Object.keys(d.c).length).reverse();
-        if (!rows.length) return h("p", { class: "note" }, "아직 없어요.");
-        return h("div", { class: "daylist" }, ...rows.map(d => {
-          const dt = new Date(d.day + "T00:00:00"), c = d.c;
-          const works = top(Object.fromEntries(Object.entries(c).filter(([k]) => !["mail", "tel", "more"].includes(k))), 30);
-          const extra = [["mail", "✉️ 이메일"], ["tel", "📞 전화"], ["more", "더보기"]].filter(([k]) => c[k]).map(([k, t]) => h("span", { class: "dchip plain" }, t + " " + c[k] + "회"));
-          return h("div", { class: "dayrow" },
-            h("div", { class: "dayhead" }, h("b", {}, d.day.slice(5).replace("-", "/") + " (" + WK[dt.getDay()] + ")"), h("span", {}, "방문 " + d.v + "회")),
-            works.length || extra.length ? h("div", { class: "dchips" }, ...works.map(([k, n]) => h("span", { class: "dchip" },
-              itemThumb(k) ? h("img", { src: itemThumb(k), alt: "" }) : null, h("span", {}, itemName(k)), h("b", {}, n + "회"))), ...extra)
-              : h("p", { class: "note" }, "둘러보기만 하고 누른 작업은 없어요."));
-        }));
-      };
       const draw = () => {
         const days = r.days.slice(-range), prev = r.days.slice(-range * 2, -range);
         const v = sum(days, d => d.v), pv = sum(prev, d => d.v), clicks = merge(days, "c"), refs = merge(days, "r");
@@ -552,7 +537,6 @@
             shown.length ? h("div", { class: "ranks" }, ...shown.map(([k, n], i) => h("div", { class: "rank" },
             h("span", { class: "num" }, i + 1), itemThumb(k) ? h("img", { src: itemThumb(k), alt: "" }) : h("span", { class: "noimg" }), h("span", { class: "ttl" }, itemName(k)), h("b", {}, n + "회"))))
               : h("p", { class: "note" }, sd ? "이날은 둘러보기만 하고 누른 작업이 없어요." : "아직 없어요.")),
-          group("날짜별로 눌러 본 작업", h("p", { class: "note" }, "최근 날짜부터 보여요. 방문이나 클릭이 있었던 날만 나와요."), daily(days)),
           group("어디서 들어왔나요", Object.keys(refs).length ? h("div", { class: "ranks" }, ...top(refs, 10).map(([k, n]) => h("div", { class: "rank" }, h("span", { class: "ttl" }, k), h("b", {}, n + "회")))) :
             h("p", { class: "note" }, "아직 없어요. (주소를 직접 입력하거나 즐겨찾기로 들어온 방문은 표시되지 않아요.)")));
       };
