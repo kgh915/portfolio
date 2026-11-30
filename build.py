@@ -390,6 +390,16 @@ document.querySelectorAll('.moregroup').forEach(g=>{
 # 관리자 화면에서 '이 브라우저는 통계에서 제외'를 켜면(localStorage no-track) 세지 않음. 같은 탭에서 새로고침해도 방문은 1번만.
 TRACK_JS=("(function(){try{if(localStorage.getItem('no-track'))return;}catch(e){}"
  "var send=function(o){try{navigator.sendBeacon('/api/track',JSON.stringify(o));}catch(e){}};"
+ # 어디까지 봤나: 섹션이 화면을 넉넉히 차지한 채 0.8초 넘게 머물면 '봤음' 1회(창당 섹션마다 한 번)
+ "var ss=function(k){try{return sessionStorage.getItem('sec:'+k);}catch(e){return 1;}},sm=function(k){try{sessionStorage.setItem('sec:'+k,'1');}catch(e){}};"
+ "if('IntersectionObserver' in window){var tm={},io=new IntersectionObserver(function(es){es.forEach(function(e){var el=e.target,k=el.dataset.sec||el.id;"
+ "var ok=e.isIntersecting&&e.intersectionRect.height>=Math.min(innerHeight*.4,e.boundingClientRect.height*.5);"
+ "if(ok&&!tm[k]&&!ss(k)){tm[k]=setTimeout(function(){sm(k);send({t:'s',k:k});io.unobserve(el);},800);}else if(!ok&&tm[k]){clearTimeout(tm[k]);tm[k]=0;}});},{threshold:[0,.1,.25,.5,.75,1]});"
+ "document.querySelectorAll('[data-sec],#top,#about,#contact').forEach(function(el){if(!ss(el.dataset.sec||el.id))io.observe(el);});}"
+ # 머문 시간: 화면이 보이는 동안만 잼 → 창을 닫거나 다른 탭으로 갈 때 보냄(첫 번째 보낼 때만 '방문 1회'로 셈)
+ "var acc=0,st=document.visibilityState==='visible'?Date.now():0;"
+ "var flush=function(){if(st){acc+=Date.now()-st;st=0;}var s=Math.round(acc/1000);acc=0;if(s<1)return;var f=0;try{f=sessionStorage.getItem('dt')?0:1;sessionStorage.setItem('dt','1');}catch(e){}send({t:'d',s:Math.min(s,3600),n:f});};"
+ "document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flush();else st=Date.now();});addEventListener('pagehide',flush);"
  "addEventListener('load',function(){setTimeout(function(){try{if(sessionStorage.getItem('vt'))return;sessionStorage.setItem('vt','1');}catch(e){}"
  "var r='';try{var u=new URL(document.referrer);if(u.host!==location.host)r=u.hostname;}catch(e){}send({t:'v',r:r});},1500);});"
  "var key=function(el){if(el.dataset.k)return el.dataset.k;var s=el.dataset.full||el.dataset.src||'';var m=s.match(/assets\\/([a-z]+\\d+(?:-[a-z0-9]+)?)/i);return m?m[1].replace(/-(thumb|still)$/,''):'';};"
@@ -476,7 +486,7 @@ def middle_sections():
         bg=(x.get("bg") or "").strip()
         if not re.fullmatch(r"#[0-9A-Fa-f]{6}",bg): bg="#FFFFFF"
         white=_white(bg)
-        blk=SECTION_BLOCKS[x["key"]]()
+        blk=SECTION_BLOCKS[x["key"]]().replace('<section ',f'<section data-sec="{x["key"]}" ',1)  # 통계: 어느 섹션까지 봤는지
         if not white:
             blk=blk.replace('<section class="sec','<section class="sec tinted',1).replace('"><div class="wrap">',f'" style="background:{bg}"><div class="wrap">',1)
         if prev_white and white: out+=HR

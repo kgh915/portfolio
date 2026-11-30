@@ -528,6 +528,12 @@
         // 하루를 고르면: 그날 처음 누른 순서대로(시각 기록이 있는 작업 먼저), 옆에 시각 표시
         const st = (sd && sd.t) || {}, ordered = sd && Object.keys(st).length > 0;
         const shown = !sd ? works : Object.entries(sd.c).filter(isWork).sort((a, b) => tcmp(st, a[0], b[0]) || b[1] - a[1] || ncmp(a[0], b[0])).slice(0, 30);
+        // 어디까지 봤나·머문 시간(기록 시작 이후 날짜만 있음)
+        const src = sd ? [sd] : days, sv = sum(src, d => d.v), secs = merge(src, "s");
+        const dsum = sum(src, d => d.d || 0), dn = sum(src, d => d.dn || 0);
+        const dur = x => { x = Math.round(x); return x < 60 ? x + "초" : Math.floor(x / 60) + "분" + (x % 60 ? " " + (x % 60) + "초" : ""); };
+        const secOrder = ["top", ...ensureLayout().filter(x => !x.hidden).map(x => x.key), "about", "contact"];
+        const secName = k => ({ top: "첫 화면·프로필", about: "About", contact: "연락처(맨 아래)" })[k] || (SEC()[k] && SEC()[k].title) || SECTION_NAMES[k] || k;
         const hm = ms => new Date(ms).toLocaleTimeString("ko-KR", { timeZone: "Asia/Seoul", hour: "numeric", minute: "2-digit" });
         const dlabel = d => d.day.slice(5).replace("-", "/") + " (" + WK[new Date(d.day + "T00:00:00").getDay()] + ")";
         const pick = day => { sel = sel === day ? null : day; draw(); };
@@ -536,7 +542,8 @@
           h("div", { class: "kpis" },
             h("div", { class: "kpi" }, h("span", {}, "방문"), h("b", {}, v + "회"), prev.length === range && pv ? h("em", {}, (v >= pv ? "▲ " : "▼ ") + Math.abs(v - pv) + " (이전 " + pv + ")") : null),
             h("div", { class: "kpi" }, h("span", {}, "연락처 클릭"), h("b", {}, contact + "회"), h("em", {}, "이메일 " + (clicks.mail || 0) + " · 전화 " + (clicks.tel || 0))),
-            h("div", { class: "kpi" }, h("span", {}, "작업 클릭"), h("b", {}, sum(works, x => x[1]) + "회"))),
+            h("div", { class: "kpi" }, h("span", {}, "작업 클릭"), h("b", {}, sum(works, x => x[1]) + "회")),
+            h("div", { class: "kpi" }, h("span", {}, "평균 머문 시간"), h("b", {}, dn ? dur(dsum / dn) : "–"), h("em", {}, dn ? "시간을 잰 방문 " + dn + "회" + (sd ? " · " + dlabel(sd) : "") : "기록 시작 전"))),
           group("날짜별 방문", h("p", { class: "note" }, "막대를 누르면 아래 목록이 그날 눌러 본 작업으로 바뀌어요. 한 번 더 누르면 기간 전체로 돌아가요."),
             h("div", { class: "bars" + (sel ? " picking" : "") }, ...days.map(d => h("div", { class: "bar" + (d.day === sel ? " sel" : ""), title: d.day + " · " + d.v + "회", role: "button", tabindex: "0",
               onclick: () => pick(d.day), onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(d.day); } } },
@@ -550,6 +557,12 @@
             h("span", { class: "num" }, sd && ordered ? (st[k] ? (i + 1) + "번째" : "–") : i + 1), itemThumb(k) ? h("img", { src: itemThumb(k), alt: "" }) : h("span", { class: "noimg" }), h("span", { class: "ttl" }, itemName(k)),
             sd && st[k] ? h("span", { class: "when" }, hm(st[k])) : null, h("b", {}, n + "회"))))
               : h("p", { class: "note" }, sd ? "이날은 둘러보기만 하고 누른 작업이 없어요." : "아직 없어요.")),
+          group(sd ? "👀 " + dlabel(sd) + " 어디까지 봤나요" : "👀 어디까지 봤나요",
+            h("p", { class: "note" }, "섹션이 화면에 0.8초 넘게 보이면 '봤음'으로 세요(누르지 않고 내려 보기만 해도). 사이트 위에서 아래 순서예요."),
+            Object.keys(secs).length ? h("div", { class: "seclist" }, ...secOrder.map(k => { const n = secs[k] || 0, pc = sv ? Math.min(100, Math.round(n / sv * 100)) : 0;
+              return h("div", { class: "secrow" + (n ? "" : " none") }, h("span", { class: "ttl" }, secName(k)),
+                h("span", { class: "sbar" }, h("i", { style: `width:${n ? Math.max(4, pc) : 0}%` })), h("b", {}, n ? (sv === 1 ? "✓ 봤음" : n + "회") : "안 봄"));
+            })) : h("p", { class: "note" }, sd ? "이날은 기록이 없어요(기록 시작 전이거나 방문 없음)." : "아직 기록이 없어요. 반영한 날부터 쌓여요.")),
           group("어디서 들어왔나요", Object.keys(refs).length ? h("div", { class: "ranks" }, ...top(refs, 10).map(([k, n]) => h("div", { class: "rank" }, h("span", { class: "ttl" }, k), h("b", {}, n + "회")))) :
             h("p", { class: "note" }, "아직 없어요. (주소를 직접 입력하거나 즐겨찾기로 들어온 방문은 표시되지 않아요.)")));
       };

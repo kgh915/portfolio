@@ -163,15 +163,15 @@ async function kv(cmds) {
 }
 // 한국 날짜(YYYY-MM-DD), offset일 전
 function kstDay(offset = 0, from = Date.now()) { return new Date(from + 9 * 3600e3 - offset * 86400e3).toISOString().slice(0, 10); }
-// 여러 날의 통계 읽기 → [{day, v, c:{키:수}, r:{사이트:수}, t:{키:그날 처음 누른 시각(ms)}}]
+// 여러 날의 통계 읽기 → [{day, v, c:{키:수}, r:{사이트:수}, t:{키:그날 처음 누른 시각(ms)}, s:{섹션:본 수}, d:머문 초 합계, dn:잰 방문 수}]
 async function readDays(n, from = Date.now()) {
   const days = Array.from({ length: n }, (_, i) => kstDay(n - 1 - i, from));
   const res = await kv(days.map(d => ["HGETALL", "st:" + d]));
   return days.map((day, i) => {
-    const a = res[i] || [], o = { day, v: 0, c: {}, r: {}, t: {} };
+    const a = res[i] || [], o = { day, v: 0, c: {}, r: {}, t: {}, s: {}, d: 0, dn: 0 };
     for (let j = 0; j < a.length; j += 2) {
       const f = a[j], n = Number(a[j + 1]) || 0;
-      if (f === "v") o.v = n; else if (f.startsWith("c:")) o.c[f.slice(2)] = n; else if (f.startsWith("r:")) o.r[f.slice(2)] = n; else if (f.startsWith("t:")) o.t[f.slice(2)] = n;
+      if (f === "v") o.v = n; else if (f.startsWith("c:")) o.c[f.slice(2)] = n; else if (f.startsWith("r:")) o.r[f.slice(2)] = n; else if (f.startsWith("t:")) o.t[f.slice(2)] = n; else if (f.startsWith("s:")) o.s[f.slice(2)] = n; else if (f === "d") o.d = n; else if (f === "dn") o.dn = n;
     }
     return o;
   });
