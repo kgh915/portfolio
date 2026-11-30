@@ -506,7 +506,7 @@
     api("stats").then(r => {
       box.innerHTML = "";
       if (!r.ready) { box.append(group("아직 준비 중이에요", h("p", {}, "통계 저장소(Upstash)를 연결하면 여기에 방문 수와 많이 본 작업이 나와요.")), exclude); return; }
-      let range = 7;
+      let range = 7, sel = null;  // sel: 막대를 눌러 고른 날짜(없으면 기간 전체)
       const view = h("div");
       // 하루씩: 그날 방문 수 + 눌러 본 작업(썸네일·이름·횟수)·이메일/전화 클릭 — 면접 본 회사가 무엇을 봤는지 날짜로 짐작할 수 있게
       const WK = "일월화수목금토";
@@ -530,17 +530,28 @@
         const contact = (clicks.mail || 0) + (clicks.tel || 0);
         const max = Math.max(1, ...days.map(d => d.v));
         const works = top(Object.fromEntries(Object.entries(clicks).filter(([k]) => !["mail", "tel", "more"].includes(k))), 15);
+        if (sel && !days.some(d => d.day === sel)) sel = null;
+        const sd = sel && days.find(d => d.day === sel);
+        const shown = sd ? top(Object.fromEntries(Object.entries(sd.c).filter(([k]) => !["mail", "tel", "more"].includes(k))), 30) : works;
+        const dlabel = d => d.day.slice(5).replace("-", "/") + " (" + WK[new Date(d.day + "T00:00:00").getDay()] + ")";
+        const pick = day => { sel = sel === day ? null : day; draw(); };
         view.innerHTML = "";
         view.append(
           h("div", { class: "kpis" },
             h("div", { class: "kpi" }, h("span", {}, "방문"), h("b", {}, v + "회"), prev.length === range && pv ? h("em", {}, (v >= pv ? "▲ " : "▼ ") + Math.abs(v - pv) + " (이전 " + pv + ")") : null),
             h("div", { class: "kpi" }, h("span", {}, "연락처 클릭"), h("b", {}, contact + "회"), h("em", {}, "이메일 " + (clicks.mail || 0) + " · 전화 " + (clicks.tel || 0))),
             h("div", { class: "kpi" }, h("span", {}, "작업 클릭"), h("b", {}, sum(works, x => x[1]) + "회"))),
-          group("날짜별 방문", h("div", { class: "bars" }, ...days.map(d => h("div", { class: "bar", title: d.day + " · " + d.v + "회" },
+          group("날짜별 방문", h("p", { class: "note" }, "막대를 누르면 아래 목록이 그날 눌러 본 작업으로 바뀌어요. 한 번 더 누르면 기간 전체로 돌아가요."),
+            h("div", { class: "bars" + (sel ? " picking" : "") }, ...days.map(d => h("div", { class: "bar" + (d.day === sel ? " sel" : ""), title: d.day + " · " + d.v + "회", role: "button", tabindex: "0",
+              onclick: () => pick(d.day), onkeydown: e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(d.day); } } },
             range <= 28 ? h("b", { class: "bn" + (d.v ? "" : " zero") }, String(d.v)) : null,
             h("i", { style: `height:${Math.round(d.v / max * 78)}%` }), h("small", {}, range <= 14 ? d.day.slice(5).replace("-", "/") : ""))))),
-          group("가장 많이 눌러 본 작업", works.length ? h("div", { class: "ranks" }, ...works.map(([k, n], i) => h("div", { class: "rank" },
-            h("span", { class: "num" }, i + 1), itemThumb(k) ? h("img", { src: itemThumb(k), alt: "" }) : h("span", { class: "noimg" }), h("span", { class: "ttl" }, itemName(k)), h("b", {}, n + "회")))) : h("p", { class: "note" }, "아직 없어요.")),
+          group(sd ? "📅 " + dlabel(sd) + " 눌러 본 작업" : "가장 많이 눌러 본 작업",
+            sd ? h("div", { class: "selbar" }, h("span", {}, "방문 " + sd.v + "회" + ((sd.c.mail || sd.c.tel) ? " · 이메일 " + (sd.c.mail || 0) + " · 전화 " + (sd.c.tel || 0) : "")),
+              h("button", { class: "mini", type: "button", onclick: () => pick(sel) }, "기간 전체 보기")) : null,
+            shown.length ? h("div", { class: "ranks" }, ...shown.map(([k, n], i) => h("div", { class: "rank" },
+            h("span", { class: "num" }, i + 1), itemThumb(k) ? h("img", { src: itemThumb(k), alt: "" }) : h("span", { class: "noimg" }), h("span", { class: "ttl" }, itemName(k)), h("b", {}, n + "회"))))
+              : h("p", { class: "note" }, sd ? "이날은 둘러보기만 하고 누른 작업이 없어요." : "아직 없어요.")),
           group("날짜별로 눌러 본 작업", h("p", { class: "note" }, "최근 날짜부터 보여요. 방문이나 클릭이 있었던 날만 나와요."), daily(days)),
           group("어디서 들어왔나요", Object.keys(refs).length ? h("div", { class: "ranks" }, ...top(refs, 10).map(([k, n]) => h("div", { class: "rank" }, h("span", { class: "ttl" }, k), h("b", {}, n + "회")))) :
             h("p", { class: "note" }, "아직 없어요. (주소를 직접 입력하거나 즐겨찾기로 들어온 방문은 표시되지 않아요.)")));
