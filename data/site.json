@@ -681,10 +681,6 @@
  ],
  "layout": [
   {
-   "key": "interview",
-   "bg": "#FFFFFF"
-  },
-  {
    "key": "products",
    "bg": "#FFFFFF"
   },
@@ -711,6 +707,10 @@
   {
    "key": "photo",
    "bg": "#E7F6F4"
+  },
+  {
+   "key": "interview",
+   "bg": "#FFFFFF"
   },
   {
    "key": "career",
