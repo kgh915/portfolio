@@ -148,9 +148,12 @@ detail_html=mock_html()+''.join(f'<figure class="dshot"><img src="assets/{i}.jpg
 
 # 상세페이지 미리보기 카드 — 클릭하면 상세페이지 전체가 팝업으로 열림(세로 스크롤).
 # 상세페이지가 여러 장이면(분할 파일) 순서대로 틈 없이 이어 붙여 보여줌. 데이터는 data-pages(JSON)에 담음.
+def is_planned(d): return any("제품기획" in (c.get("role") or "") for c in d.get("contrib") or [])
 def dp_card(n,d):
     more=" more" if n>=DETAIL_INITIAL else ""
     img=f'<img src="{av(d["preview"])}" loading="lazy" alt="{html.escape(d["title"])} 상세페이지 미리보기">'
+    # 기획부터 참여한 제품(기여도에 '제품기획' 역할) → 미리보기 왼쪽 위에 ⭐️
+    if is_planned(d): img+='<span class="dpstar" title="제품 기획부터 참여" aria-label="제품 기획부터 참여">⭐️</span>'
     if not d["pages"]:
         return f'<div class="dpcard nodetail{more}" data-k="{d["id"]}">{img}</div>'
     pages=html.escape(json.dumps([[av(p["src"]),p["w"],p["h"]] for p in d["pages"]]),quote=True)
@@ -170,7 +173,8 @@ def dp_card(n,d):
         note=' data-note="'+html.escape(json.dumps({"contrib":badges,"tools":d.get("tools") or [],"colors":d.get("colors") or [],"concept":d.get("concept") or ""},ensure_ascii=False),quote=True)+'"'
     return (f'<button type="button" class="dpcard{more}" data-k="{d["id"]}" data-pages="{pages}" data-title="{html.escape(d["title"])}"{note}>'
             f'{img}<span class="dpview">상세보기</span></button>')
-dp_html=(f'<div class="moregroup" data-limit="{DETAIL_INITIAL}"><div class="dpgrid">{"".join(dp_card(n,d) for n,d in enumerate(details))}</div>'
+dp_html=(('<p class="dplegend"><span>⭐️</span> 제품 기획부터 참여한 상품</p>' if any(is_planned(d) for d in details) else '')
+         +f'<div class="moregroup" data-limit="{DETAIL_INITIAL}"><div class="dpgrid">{"".join(dp_card(n,d) for n,d in enumerate(details))}</div>'
          f'{more_btn(len(details),DETAIL_INITIAL)}</div>')
 
 # 큰 이미지 + 하단 썸네일 뷰어(클릭 시 큰 이미지 교체) — 패키지·편집 공용

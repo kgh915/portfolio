@@ -448,3 +448,7 @@ img{display:block;max-width:100%}
 /* 섹션 제목 색: 굵고 큰 제목이 너무 검어 답답해 보인다는 피드백 → 진한 회색(민트 기운 살짝). 첫 화면 제목은 원래 색 유지 */
 :root{--title:#475351}
 .sec-head h2{color:var(--title);font-weight:700}
+/* 상세페이지: 기획부터 참여한 제품 ⭐️ 표시 */
+.dpstar{position:absolute;left:10px;top:10px;z-index:2;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:0 4px 12px -4px rgba(23,48,46,.45);font-size:17px;line-height:1;pointer-events:none}
+.dplegend{display:flex;align-items:center;gap:6px;justify-content:flex-end;margin:0 0 12px;font-size:13px;color:var(--ink-soft)}
+@media(max-width:600px){.dpstar{width:28px;height:28px;font-size:14px;left:7px;top:7px}}
