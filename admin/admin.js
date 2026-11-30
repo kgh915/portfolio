@@ -514,10 +514,17 @@
         const v = sum(days, d => d.v), pv = sum(prev, d => d.v), clicks = merge(days, "c"), refs = merge(days, "r");
         const contact = (clicks.mail || 0) + (clicks.tel || 0);
         const max = Math.max(1, ...days.map(d => d.v));
-        const works = top(Object.fromEntries(Object.entries(clicks).filter(([k]) => !["mail", "tel", "more"].includes(k))), 15);
+        // 처음 누른 시각(t, 기록 시작 이후 날짜만 있음) — 횟수가 같으면 먼저 누른 작업이 위로
+        const firstT = {}; for (const d of days) for (const [k, t] of Object.entries(d.t || {})) firstT[k] = Math.min(firstT[k] || Infinity, t);
+        const isWork = ([k]) => !["mail", "tel", "more"].includes(k);
+        const byCount = (o, ft, n) => Object.entries(o).filter(isWork).sort((a, b) => b[1] - a[1] || (ft[a[0]] || Infinity) - (ft[b[0]] || Infinity)).slice(0, n);
+        const works = byCount(clicks, firstT, 15);
         if (sel && !days.some(d => d.day === sel)) sel = null;
         const sd = sel && days.find(d => d.day === sel);
-        const shown = sd ? top(Object.fromEntries(Object.entries(sd.c).filter(([k]) => !["mail", "tel", "more"].includes(k))), 30) : works;
+        // 하루를 고르면: 그날 처음 누른 순서대로(시각 기록이 있는 작업 먼저), 옆에 시각 표시
+        const st = (sd && sd.t) || {}, ordered = sd && Object.keys(st).length > 0;
+        const shown = !sd ? works : Object.entries(sd.c).filter(isWork).sort((a, b) => (st[a[0]] || Infinity) - (st[b[0]] || Infinity) || b[1] - a[1]).slice(0, 30);
+        const hm = ms => new Date(ms).toLocaleTimeString("ko-KR", { timeZone: "Asia/Seoul", hour: "numeric", minute: "2-digit" });
         const dlabel = d => d.day.slice(5).replace("-", "/") + " (" + WK[new Date(d.day + "T00:00:00").getDay()] + ")";
         const pick = day => { sel = sel === day ? null : day; draw(); };
         view.innerHTML = "";
@@ -534,8 +541,10 @@
           group(sd ? "📅 " + dlabel(sd) + " 눌러 본 작업" : "가장 많이 눌러 본 작업",
             sd ? h("div", { class: "selbar" }, h("span", {}, "방문 " + sd.v + "회" + ((sd.c.mail || sd.c.tel) ? " · 이메일 " + (sd.c.mail || 0) + " · 전화 " + (sd.c.tel || 0) : "")),
               h("button", { class: "mini", type: "button", onclick: () => pick(sel) }, "기간 전체 보기")) : null,
+            sd && shown.length ? h("p", { class: "note" }, ordered ? "그날 처음 누른 순서대로예요. 옆의 시각은 처음 누른 시각(한국 시간)이에요." : "이날은 순서 기록을 시작하기 전이라, 순서는 참고용이에요.") : null,
             shown.length ? h("div", { class: "ranks" }, ...shown.map(([k, n], i) => h("div", { class: "rank" },
-            h("span", { class: "num" }, i + 1), itemThumb(k) ? h("img", { src: itemThumb(k), alt: "" }) : h("span", { class: "noimg" }), h("span", { class: "ttl" }, itemName(k)), h("b", {}, n + "회"))))
+            h("span", { class: "num" }, sd && ordered ? (st[k] ? (i + 1) + "번째" : "–") : i + 1), itemThumb(k) ? h("img", { src: itemThumb(k), alt: "" }) : h("span", { class: "noimg" }), h("span", { class: "ttl" }, itemName(k)),
+            sd && st[k] ? h("span", { class: "when" }, hm(st[k])) : null, h("b", {}, n + "회"))))
               : h("p", { class: "note" }, sd ? "이날은 둘러보기만 하고 누른 작업이 없어요." : "아직 없어요.")),
           group("어디서 들어왔나요", Object.keys(refs).length ? h("div", { class: "ranks" }, ...top(refs, 10).map(([k, n]) => h("div", { class: "rank" }, h("span", { class: "ttl" }, k), h("b", {}, n + "회")))) :
             h("p", { class: "note" }, "아직 없어요. (주소를 직접 입력하거나 즐겨찾기로 들어온 방문은 표시되지 않아요.)")));
