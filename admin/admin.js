@@ -521,7 +521,8 @@
             h("div", { class: "kpi" }, h("span", {}, "연락처 클릭"), h("b", {}, contact + "회"), h("em", {}, "이메일 " + (clicks.mail || 0) + " · 전화 " + (clicks.tel || 0))),
             h("div", { class: "kpi" }, h("span", {}, "작업 클릭"), h("b", {}, sum(works, x => x[1]) + "회"))),
           group("날짜별 방문", h("div", { class: "bars" }, ...days.map(d => h("div", { class: "bar", title: d.day + " · " + d.v + "회" },
-            h("i", { style: `height:${Math.round(d.v / max * 100)}%` }), h("small", {}, range <= 14 ? d.day.slice(5).replace("-", "/") : ""))))),
+            range <= 28 ? h("b", { class: "bn" + (d.v ? "" : " zero") }, String(d.v)) : null,
+            h("i", { style: `height:${Math.round(d.v / max * 78)}%` }), h("small", {}, range <= 14 ? d.day.slice(5).replace("-", "/") : ""))))),
           group("가장 많이 눌러 본 작업", works.length ? h("div", { class: "ranks" }, ...works.map(([k, n], i) => h("div", { class: "rank" },
             h("span", { class: "num" }, i + 1), itemThumb(k) ? h("img", { src: itemThumb(k), alt: "" }) : h("span", { class: "noimg" }), h("span", { class: "ttl" }, itemName(k)), h("b", {}, n + "회")))) : h("p", { class: "note" }, "아직 없어요.")),
           group("어디서 들어왔나요", Object.keys(refs).length ? h("div", { class: "ranks" }, ...top(refs, 10).map(([k, n]) => h("div", { class: "rank" }, h("span", { class: "ttl" }, k), h("b", {}, n + "회")))) :
