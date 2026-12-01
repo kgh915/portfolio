@@ -271,7 +271,6 @@ proj_html=f'''<div class="case reveal">
   <div class="magrow"><div class="im" data-full="assets/{pj['img']}.jpg"><img src="assets/{pj['img']}.jpg" loading="lazy" alt="{pj['title']}"></div>
   <div class="bd"><h3>{pj['title']}</h3><p class="lead-p">{pj['lead']}</p>
     <ul class="steps">{steps_html}</ul>
-    <div class="projfacts">{badges_html}</div>
     <div class="compare">
       <div class="cbox before"><span class="clab">기존 방식</span><ul>{prob_html}</ul></div>
       <div class="cbox after"><span class="clab">시스템 도입 후</span><ul>{sol_html}</ul></div>
@@ -437,7 +436,7 @@ SECTION_BLOCKS={
   <div class="prodgrid">{products_html}</div>
 </div></section>''',
   "project":lambda: f'''<section class="sec" id="s06"><div class="wrap">
-  <div class="sec-head reveal"><div class="en">{esc(S["project"]["en"])}</div><h2>{esc(S["project"]["title"])}</h2></div>
+  <div class="sec-head reveal"><div class="en">{esc(S["project"]["en"])}</div><h2>{esc(S["project"]["title"])}</h2><div class="projfacts">{badges_html}</div></div>
   {proj_html}
 </div></section>''',
   "ai":lambda: f'''<section class="sec tight" id="ai"><div class="wrap">

@@ -452,3 +452,5 @@ img{display:block;max-width:100%}
 .dpstar{position:absolute;left:10px;top:10px;z-index:2;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:0 4px 12px -4px rgba(23,48,46,.45);font-size:17px;line-height:1;pointer-events:none}
 .dplegend{display:flex;align-items:center;gap:6px;justify-content:flex-end;margin:0 0 12px;font-size:13px;color:var(--ink-soft)}
 @media(max-width:600px){.dpstar{width:28px;height:28px;font-size:14px;left:7px;top:7px}}
+.sec-head .projfacts{margin:16px 0 0;flex-wrap:wrap}  /* 프로젝트 배지: 섹션 제목 아래 */
+.case .steps+.compare{margin-top:24px}  /* 배지가 빠진 자리 간격 */
