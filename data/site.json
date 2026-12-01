@@ -549,6 +549,11 @@
   "pk09": {
    "title": "칼국수 면",
    "shot": false,
+   "tools": [
+    "ChatGPT",
+    "Adobe Photoshop",
+    "Adobe Illustrator"
+   ],
    "colors": [
     "#ebd7c6",
     "#967d51",

@@ -663,7 +663,8 @@
       strList("공통 사용툴", S, "package_tools"),
       ...S.package.filter(id => S.package_notes[id]).map(id => {
         const n = S.package_notes[id];
-        return group(n.title + " 설명", field("작업명", n, "title"), checkbox("제품촬영도 직접 함(기여도·DSLR 카메라 표시)", n, "shot"), colorList("컬러무드", n, "colors"),
+        return group(n.title + " 설명", field("작업명", n, "title"), checkbox("제품촬영도 직접 함(기여도·DSLR 카메라 표시)", n, "shot"),
+          strList("사용툴 (이 제품만)", n, "tools", { note: "비워 두면 위의 공통 사용툴이 나와요. 적으면 이 제품에는 적은 툴만 나와요." }), colorList("컬러무드", n, "colors"),
           field("기획 컨셉", n, "concept", { type: "textarea", rows: 4 }));
       }),
     ]],

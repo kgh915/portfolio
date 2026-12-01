@@ -220,7 +220,8 @@ PACKAGE_NOTES=SITE["package_notes"]  # 제품별 설명(제목·shot·colors·co
 PACKAGE_TOOLS=SITE["package_tools"]
 def pkg_note_html(key,n,active):
     roles="기획·디자인"+("·제품촬영" if n["shot"] else "")+" 100%"  # 상세페이지와 같은 '역할 → %' 순서
-    tools=PACKAGE_TOOLS+(["DSLR 카메라"] if n["shot"] else [])
+    own=[t for t in (n.get("tools") or []) if t.strip()]  # 제품별 사용툴이 있으면 그걸, 없으면 공통 사용툴
+    tools=(own or PACKAGE_TOOLS)+(["DSLR 카메라"] if n["shot"] else [])
     tools_html=''.join(f'<span>{html.escape(t)}</span>' for t in tools)
     sw=''.join(f'<span class="dpsw" style="background:{c}" title="{c}"></span>' for c in n["colors"][:3])
     return (f'<div class="vnote" data-for="{key}"{"" if active else " hidden"}><h3>{html.escape(n["title"])}</h3>'
