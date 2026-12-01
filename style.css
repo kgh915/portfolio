@@ -232,7 +232,7 @@ img{display:block;max-width:100%}
 .cbox{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:22px}
 .cbox .clab{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.04em;padding:5px 13px;border-radius:100px;margin-bottom:15px}
 .cbox.before .clab{background:rgba(23,48,46,.07);color:var(--ink-soft)}
-.cbox.after{border-color:var(--accent)}
+.cbox.after{border-color:var(--accent);border-width:5px;padding:18px}  /* 1px → 5px(약 3pt 두껍게), 안쪽 여백은 그만큼 줄여 크기 유지 */
 .cbox.after .clab{background:var(--accent);color:#fff}
 .cbox ul{list-style:none;display:flex;flex-direction:column;gap:10px}
 .cbox li{position:relative;padding-left:18px;font-size:14px;color:var(--ink);line-height:1.6}
