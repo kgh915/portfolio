@@ -220,7 +220,7 @@ img{display:block;max-width:100%}
 /* 케이스 스터디(자사몰 고도화) — 이미지 우측(bd) 안에 리드문+진행과정+역할+스탯+비교박스까지 전부 포함 */
 .case{display:flex;flex-direction:column;gap:34px}
 .steps{list-style:none;display:flex;flex-direction:column;gap:8px;margin:2px 0 4px}
-.steps li{position:relative;padding-left:16px;font-size:14px;color:var(--ink);line-height:1.6}
+.steps li{position:relative;padding-left:16px;font-size:14px;color:var(--ink);line-height:1.6;font-weight:700}
 .steps li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
 .compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 /* bd(이미지 우측 컬럼) 안의 핵심 사실 3가지 — 카드 대신 작은 배지로 압축 표시 */
