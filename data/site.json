@@ -539,7 +539,7 @@
   },
   "pk08": {
    "title": "떡볶이 떡 패키지",
-   "shot": false,
+   "shot": true,
    "colors": [
     "#f9eadf",
     "#cc0d0b"
