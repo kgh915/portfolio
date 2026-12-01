@@ -3,7 +3,7 @@
 <title>김근하 — 웹 디자이너 포트폴리오</title>
 <meta name="description" content="웹 디자이너 김근하 포트폴리오 — 상세페이지·패키지·편집디자인·촬영·상품기획">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=e87d85c35f">
-<link rel="stylesheet" href="style.css?v=114253b134">
+<link rel="stylesheet" href="style.css?v=94d5eb6092">
 </head><body>
 
 <nav class="nav" id="nav">
@@ -360,11 +360,14 @@ function show(i){gi=(i+gallery.length)%gallery.length;const it=gallery[gi];lb.cl
     lbvid.muted=it.muted!==false;lbvid.loop=it.loop!==false;lbvid.hidden=false;
     if(it.autoplay===false){lbvid.pause();lbPlay.hidden=false;}else{lbvid.play().catch(()=>{});lbPlay.hidden=true;}
     lbcap.textContent=it.cap||'AI를 이용하여 제작된 3D 목업 영상입니다';lb.classList.remove('cut');}
-  else{lbvid.pause();lbvid.hidden=true;lbvid.removeAttribute('src');lbimg.src=it.src;lbimg.hidden=false;lb.classList.toggle('cut',!!it.cut);lbPlay.hidden=true;}
+  else{lbvid.pause();lbvid.hidden=true;lbvid.removeAttribute('src');lbimg.style.width=lbimg.style.height='';lbimg.src=it.src;lbimg.hidden=false;if(lbimg.complete)fitLb();lb.classList.toggle('cut',!!it.cut);lbPlay.hidden=true;}
   // 다음·이전 이미지를 미리 받아 두기(지금 이미지가 다 뜬 뒤) → 넘길 때 바로 보임
   if(gallery.length>1){const pre=()=>[gi+1,gi-1].forEach(j=>{const n=gallery[(j+gallery.length)%gallery.length];if(n&&n.kind!=='video')new Image().src=n.src;});
     if(it.kind!=='video'&&!lbimg.complete)lbimg.addEventListener('load',pre,{once:true});else pre();}}
 lbPlay.addEventListener('click',e=>{e.stopPropagation();lbvid.play().catch(()=>{});lbPlay.hidden=true;});
+// 팝업 이미지를 화면에 꽉 차게(원본보다 최대 1.6배까지 키움)
+function fitLb(){if(lbimg.hidden||!lbimg.naturalWidth)return;const W=innerWidth*.94,H=innerHeight-40,nw=lbimg.naturalWidth,nh=lbimg.naturalHeight;const k=Math.min(W/nw,H/nh,1.6);lbimg.style.width=Math.round(nw*k)+'px';lbimg.style.height=Math.round(nh*k)+'px';}
+lbimg.addEventListener('load',fitLb);addEventListener('resize',fitLb);
 function openLb(list,idx){gallery=list;lb.classList.toggle('nav',list.length>1);show(idx);lb.classList.add('on');document.body.style.overflow='hidden';}
 const handled=new Set();
 // 패키지·편집 뷰어: 썸네일 전체를 갤러리로, 현재 활성 이미지에서 시작
