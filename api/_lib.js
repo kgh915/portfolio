@@ -53,12 +53,22 @@ function requireAuth(req, res) {
 }
 
 // ── GitHub ─────────────────────────────────────────
+// 토큰 상태: GitHub이 답할 때 만료일을 함께 알려 준다(만료 없음이면 알려 주지 않음). 주간 메일의 토큰 알림에 쓴다
+const token = { exp: "", bad: false };
+// 만료일("2027-12-01 00:00:00 UTC")을 한국 날짜와 남은 날수로. 만료 없음이면 null
+function tokenLeft() {
+  const m = /^(\S+) (\S+) (UTC|([+-]\d\d):?(\d\d))$/.exec(token.exp); if (!m) return null;
+  const at = new Date(m[1] + "T" + m[2] + (m[3] === "UTC" ? "Z" : m[4] + ":" + m[5]));
+  return isNaN(at) ? null : { left: Math.floor((at - Date.now()) / 864e5), day: at.toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric" }) };
+}
 async function gh(pathname, opts = {}) {
   const r = await fetch("https://api.github.com/repos/" + OWNER + "/" + REPO + pathname, {
     ...opts,
     headers: { Authorization: "Bearer " + process.env.GITHUB_TOKEN, Accept: "application/vnd.github+json",
       "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "portfolio-admin", ...(opts.headers || {}) },
   });
+  token.bad = r.status === 401; if (!token.bad) token.exp = r.headers.get("github-authentication-token-expiration") || "";
+  if (token.bad) throw new Error("GitHub 토큰이 만료되었거나 맞지 않아요. 토큰을 새로 바꿔 주세요.");
   if (!r.ok) { const t = await r.text(); throw new Error("GitHub " + r.status + ": " + t.slice(0, 200)); }
   if (opts.raw) return r.text();  // 파일 내용 그대로(글자)로 받기
   return r.headers.get("content-type")?.includes("json") ? r.json() : r.text();
@@ -176,5 +186,5 @@ async function readDays(n, from = Date.now()) {
     return o;
   });
 }
-module.exports = { kv, kvReady, kstDay, readDays, LOCAL, BRANCH, OWNER, REPO, isAuthed, makeSession, setSession, passwordOk, send, requireAuth,
+module.exports = { token, tokenLeft, kv, kvReady, kstDay, readDays, LOCAL, BRANCH, OWNER, REPO, isAuthed, makeSession, setSession, passwordOk, send, requireAuth,
   headSha, readFile, commitFiles, readBody, SESSION_HOURS, assetPathOk, uploadBlob, repoSizeMB };
